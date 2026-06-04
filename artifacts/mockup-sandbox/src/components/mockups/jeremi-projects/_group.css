@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+.jeremi-stage {
+  --bg: hsl(20 10% 6%);
+  --bg-2: hsl(20 12% 9%);
+  --gold: #E8C079;
+  --gold-deep: #C9A66B;
+  --ink: #F5EFE6;
+  --muted: rgba(245, 239, 230, 0.62);
+  --line: rgba(232, 192, 121, 0.18);
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.jeremi-stage .display { font-family: 'Syne', sans-serif; letter-spacing: -0.01em; }
+.jeremi-stage .eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--gold);
+}

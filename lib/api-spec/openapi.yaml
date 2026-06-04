@@ -1,0 +1,1571 @@
+openapi: "3.1.0"
+info:
+  title: Api
+  version: "1.0.0"
+  description: Jeremi Development Company Limited API
+servers:
+  - url: /api
+tags:
+  - name: health
+  - name: public
+  - name: admin
+  - name: Storage
+    description: Object storage upload and serving endpoints.
+  - name: site-settings
+    description: Site-wide settings (header carousel messages).
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Public: Projects ───────────────────────────────────────────────────────
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [public]
+      summary: List published projects
+      parameters:
+        - in: query
+          name: featured
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+
+  /projects/{slug}:
+    get:
+      operationId: getProject
+      tags: [public]
+      summary: Get a project by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+
+  # ─── Public: Insights ────────────────────────────────────────────────────────
+  /insights:
+    get:
+      operationId: listInsights
+      tags: [public]
+      summary: List published insights
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Insight"
+
+  /insights/{slug}:
+    get:
+      operationId: getInsight
+      tags: [public]
+      summary: Get an insight by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Insight"
+        "404":
+          description: Not found
+
+  # ─── Public: Team ────────────────────────────────────────────────────────────
+  /team:
+    get:
+      operationId: listTeam
+      tags: [public]
+      summary: List active team members
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+
+  # ─── Public: Partners ────────────────────────────────────────────────────────
+  /partners:
+    get:
+      operationId: listPartners
+      tags: [public]
+      summary: List active partners
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Partner"
+
+  # ─── Public: Contact ─────────────────────────────────────────────────────────
+  /contact:
+    post:
+      operationId: submitContact
+      tags: [public]
+      summary: Submit contact form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInput"
+      responses:
+        "201":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactSubmission"
+        "400":
+          description: Validation error
+
+  # ─── Admin: Stats ────────────────────────────────────────────────────────────
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  # ─── Admin: Projects ─────────────────────────────────────────────────────────
+  /admin/projects:
+    get:
+      operationId: adminListProjects
+      tags: [admin]
+      summary: List all projects (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: adminCreateProject
+      tags: [admin]
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /admin/projects/{id}:
+    get:
+      operationId: adminGetProject
+      tags: [admin]
+      summary: Get a project by ID (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+    patch:
+      operationId: adminUpdateProject
+      tags: [admin]
+      summary: Update a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+    delete:
+      operationId: adminDeleteProject
+      tags: [admin]
+      summary: Delete a project
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # ─── Admin: Insights ─────────────────────────────────────────────────────────
+  /admin/insights:
+    get:
+      operationId: adminListInsights
+      tags: [admin]
+      summary: List all insights (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Insight"
+    post:
+      operationId: adminCreateInsight
+      tags: [admin]
+      summary: Create an insight
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsightInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Insight"
+
+  /admin/insights/{id}:
+    get:
+      operationId: adminGetInsight
+      tags: [admin]
+      summary: Get an insight by ID (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Insight"
+        "404":
+          description: Not found
+    patch:
+      operationId: adminUpdateInsight
+      tags: [admin]
+      summary: Update an insight
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsightUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Insight"
+        "404":
+          description: Not found
+    delete:
+      operationId: adminDeleteInsight
+      tags: [admin]
+      summary: Delete an insight
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # ─── Admin: Team ─────────────────────────────────────────────────────────────
+  /admin/team:
+    get:
+      operationId: adminListTeam
+      tags: [admin]
+      summary: List all team members (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+    post:
+      operationId: adminCreateTeamMember
+      tags: [admin]
+      summary: Create a team member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamMemberInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+
+  /admin/team/{id}:
+    get:
+      operationId: adminGetTeamMember
+      tags: [admin]
+      summary: Get a team member by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+        "404":
+          description: Not found
+    patch:
+      operationId: adminUpdateTeamMember
+      tags: [admin]
+      summary: Update a team member
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamMemberUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+        "404":
+          description: Not found
+    delete:
+      operationId: adminDeleteTeamMember
+      tags: [admin]
+      summary: Delete a team member
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # ─── Admin: Partners ─────────────────────────────────────────────────────────
+  /admin/partners:
+    get:
+      operationId: adminListPartners
+      tags: [admin]
+      summary: List all partners (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Partner"
+    post:
+      operationId: adminCreatePartner
+      tags: [admin]
+      summary: Create a partner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartnerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Partner"
+
+  /admin/partners/{id}:
+    get:
+      operationId: adminGetPartner
+      tags: [admin]
+      summary: Get a partner by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Partner"
+        "404":
+          description: Not found
+    patch:
+      operationId: adminUpdatePartner
+      tags: [admin]
+      summary: Update a partner
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartnerUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Partner"
+        "404":
+          description: Not found
+    delete:
+      operationId: adminDeletePartner
+      tags: [admin]
+      summary: Delete a partner
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # ─── Admin: Contacts ─────────────────────────────────────────────────────────
+  /admin/contacts:
+    get:
+      operationId: adminListContacts
+      tags: [admin]
+      summary: List all contact submissions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactSubmission"
+
+  # ─── Site Settings ───────────────────────────────────────────────────────────
+  /site-settings:
+    get:
+      operationId: getSiteSettings
+      tags: [public]
+      summary: Get public site settings (carousel messages)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+
+  /admin/site-settings:
+    get:
+      operationId: adminGetSiteSettings
+      tags: [admin]
+      summary: Get site settings (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+    patch:
+      operationId: adminUpdateSiteSettings
+      tags: [admin]
+      summary: Update site settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteSettingsUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+
+  # ─── Storage ─────────────────────────────────────────────────────────────────
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset from PUBLIC_OBJECT_SEARCH_PATHS
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed with correct Content-Type.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an object entity from PRIVATE_OBJECT_DIR
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed with correct Content-Type.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  # ─── Page Content (per-page hero / intro / section copy) ─────────────────────
+  /page-content/{key}:
+    get:
+      operationId: getPageContent
+      tags: [public]
+      summary: Get page content (public)
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageContent"
+        "404":
+          description: Not found
+
+  /admin/page-content/{key}:
+    get:
+      operationId: adminGetPageContent
+      tags: [admin]
+      summary: Get page content (admin)
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageContent"
+        "404":
+          description: Not found
+    put:
+      operationId: adminUpsertPageContent
+      tags: [admin]
+      summary: Upsert page content
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageContentInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageContent"
+
+  # ─── Approach Items (About page cards) ───────────────────────────────────────
+  /approach-items:
+    get:
+      operationId: listApproachItems
+      tags: [public]
+      summary: List active approach items
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ApproachItem" }
+
+  /admin/approach-items:
+    get:
+      operationId: adminListApproachItems
+      tags: [admin]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ApproachItem" }
+    post:
+      operationId: adminCreateApproachItem
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproachItemInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApproachItem" }
+
+  /admin/approach-items/{id}:
+    patch:
+      operationId: adminUpdateApproachItem
+      tags: [admin]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApproachItemUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApproachItem" }
+        "404":
+          description: Not found
+    delete:
+      operationId: adminDeleteApproachItem
+      tags: [admin]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Deleted }
+        "404": { description: Not found }
+
+  # ─── Focus Areas (Sustainability page) ───────────────────────────────────────
+  /focus-areas:
+    get:
+      operationId: listFocusAreas
+      tags: [public]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FocusArea" }
+
+  /admin/focus-areas:
+    get:
+      operationId: adminListFocusAreas
+      tags: [admin]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FocusArea" }
+    post:
+      operationId: adminCreateFocusArea
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FocusAreaInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FocusArea" }
+
+  /admin/focus-areas/{id}:
+    patch:
+      operationId: adminUpdateFocusArea
+      tags: [admin]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FocusAreaUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FocusArea" }
+        "404": { description: Not found }
+    delete:
+      operationId: adminDeleteFocusArea
+      tags: [admin]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Deleted }
+        "404": { description: Not found }
+
+  # ─── Collaboration Types (Partnerships page) ─────────────────────────────────
+  /collaboration-types:
+    get:
+      operationId: listCollaborationTypes
+      tags: [public]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CollaborationType" }
+
+  /admin/collaboration-types:
+    get:
+      operationId: adminListCollaborationTypes
+      tags: [admin]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CollaborationType" }
+    post:
+      operationId: adminCreateCollaborationType
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CollaborationTypeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollaborationType" }
+
+  /admin/collaboration-types/{id}:
+    patch:
+      operationId: adminUpdateCollaborationType
+      tags: [admin]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CollaborationTypeUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollaborationType" }
+        "404": { description: Not found }
+    delete:
+      operationId: adminDeleteCollaborationType
+      tags: [admin]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Deleted }
+        "404": { description: Not found }
+
+  /admin/contacts/{id}:
+    patch:
+      operationId: adminUpdateContact
+      tags: [admin]
+      summary: Mark contact as read/unread
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactSubmission"
+        "404":
+          description: Not found
+    delete:
+      operationId: adminDeleteContact
+      tags: [admin]
+      summary: Delete a contact submission
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    Project:
+      type: object
+      required: [id, title, slug, location, projectType, status, summary, published, featured, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        location:
+          type: string
+        projectType:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
+        vision:
+          type: ["string", "null"]
+        keyFeatures:
+          type: ["string", "null"]
+        sustainabilityStrategy:
+          type: ["string", "null"]
+        heroImage:
+          type: ["string", "null"]
+        published:
+          type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProjectInput:
+      type: object
+      required: [title, slug, location, projectType, status, summary]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        slug:
+          type: string
+          minLength: 1
+        location:
+          type: string
+          minLength: 1
+        projectType:
+          type: string
+          minLength: 1
+        status:
+          type: string
+        summary:
+          type: string
+          minLength: 1
+        vision:
+          type: string
+        keyFeatures:
+          type: string
+        sustainabilityStrategy:
+          type: string
+        heroImage:
+          type: string
+        published:
+          type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    ProjectUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        location:
+          type: string
+        projectType:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
+        vision:
+          type: string
+        keyFeatures:
+          type: string
+        sustainabilityStrategy:
+          type: string
+        heroImage:
+          type: string
+        published:
+          type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    Insight:
+      type: object
+      required: [id, title, slug, category, excerpt, published, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        category:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: ["string", "null"]
+        heroImage:
+          type: ["string", "null"]
+        published:
+          type: boolean
+        sortOrder:
+          type: integer
+        publishedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    InsightInput:
+      type: object
+      required: [title, slug, category, excerpt]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        slug:
+          type: string
+          minLength: 1
+        category:
+          type: string
+        excerpt:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        heroImage:
+          type: string
+        published:
+          type: boolean
+        sortOrder:
+          type: integer
+        publishedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    InsightUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        category:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        heroImage:
+          type: string
+        published:
+          type: boolean
+        sortOrder:
+          type: integer
+        publishedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    TeamMember:
+      type: object
+      required: [id, name, title, bio, active, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        title:
+          type: string
+        bio:
+          type: string
+        photo:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TeamMemberInput:
+      type: object
+      required: [name, title, bio]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+          minLength: 1
+        photo:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    TeamMemberUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        bio:
+          type: string
+        photo:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    Partner:
+      type: object
+      required: [id, name, active, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        logo:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PartnerInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        logo:
+          type: string
+        website:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    PartnerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        logo:
+          type: string
+        website:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    ContactSubmission:
+      type: object
+      required: [id, name, email, subject, message, read, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        organisation:
+          type: ["string", "null"]
+        email:
+          type: string
+        subject:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    ContactInput:
+      type: object
+      required: [name, email, subject, message]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        organisation:
+          type: string
+        email:
+          type: string
+          minLength: 1
+        subject:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+
+    ContactUpdate:
+      type: object
+      properties:
+        read:
+          type: boolean
+
+    AdminStats:
+      type: object
+      required: [totalProjects, publishedProjects, totalInsights, publishedInsights, totalContacts, unreadContacts, totalTeam, totalPartners]
+      properties:
+        totalProjects:
+          type: integer
+        publishedProjects:
+          type: integer
+        totalInsights:
+          type: integer
+        publishedInsights:
+          type: integer
+        totalContacts:
+          type: integer
+        unreadContacts:
+          type: integer
+        totalTeam:
+          type: integer
+        totalPartners:
+          type: integer
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/UploadUrlRequest'
+
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    SiteSettings:
+      type: object
+      required: [id, carouselMessages, projectsMarqueeMessages, updatedAt]
+      properties:
+        id:
+          type: integer
+        carouselMessages:
+          type: array
+          items:
+            type: string
+        projectsMarqueeMessages:
+          type: array
+          items:
+            type: string
+        updatedAt:
+          type: string
+          format: date-time
+
+    SiteSettingsUpdate:
+      type: object
+      properties:
+        carouselMessages:
+          type: array
+          items:
+            type: string
+        projectsMarqueeMessages:
+          type: array
+          items:
+            type: string
+
+    PageContent:
+      type: object
+      required: [pageKey, content, updatedAt]
+      properties:
+        pageKey:
+          type: string
+        content:
+          type: object
+          additionalProperties: true
+        updatedAt:
+          type: string
+          format: date-time
+
+    PageContentInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: object
+          additionalProperties: true
+
+    ApproachItem:
+      type: object
+      required: [id, icon, title, body, active, sortOrder, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        icon: { type: string }
+        title: { type: string }
+        body: { type: string }
+        hoverWord: { type: ["string", "null"] }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    ApproachItemInput:
+      type: object
+      required: [title, body]
+      properties:
+        icon: { type: string }
+        title: { type: string, minLength: 1 }
+        body: { type: string, minLength: 1 }
+        hoverWord: { type: string }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+    ApproachItemUpdate:
+      type: object
+      properties:
+        icon: { type: string }
+        title: { type: string }
+        body: { type: string }
+        hoverWord: { type: string }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+
+    FocusArea:
+      type: object
+      required: [id, title, body, published, sortOrder, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        image: { type: ["string", "null"] }
+        published: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    FocusAreaInput:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string, minLength: 1 }
+        body: { type: string, minLength: 1 }
+        image: { type: string }
+        published: { type: boolean }
+        sortOrder: { type: integer }
+    FocusAreaUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        body: { type: string }
+        image: { type: string }
+        published: { type: boolean }
+        sortOrder: { type: integer }
+
+    CollaborationType:
+      type: object
+      required: [id, icon, title, active, sortOrder, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        icon: { type: string }
+        title: { type: string }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CollaborationTypeInput:
+      type: object
+      required: [title]
+      properties:
+        icon: { type: string }
+        title: { type: string, minLength: 1 }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+    CollaborationTypeUpdate:
+      type: object
+      properties:
+        icon: { type: string }
+        title: { type: string }
+        active: { type: boolean }
+        sortOrder: { type: integer }

@@ -1,0 +1,1 @@
+- [Jeremi hover-word effects](jeremi-hover-effects.md) — heading hover = color pill only; two render paths (shared HoverWord + about.tsx InteractiveHeading) must both stay highlight-only.

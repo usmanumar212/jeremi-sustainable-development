@@ -1,0 +1,44 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Z7xtgX93pyinNEpCWeXWB"
+uri = "file://artifacts/jeremi-website/public/images/hero.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "82lej-QkSO3qJ23cLT-se"
+uri = "file://artifacts/jeremi-website/public/images/project-1.png"
+type = "image"
+title = "Sustainable residential architecture"
+
+[[generated]]
+id = "W7VnAkmDkvXm0CrDtMIqv"
+uri = "file://artifacts/jeremi-website/public/images/project-2.png"
+type = "image"
+title = "Industrial infrastructure ecosystem"
+
+[[generated]]
+id = "NgRAUq9QnZfNSIF764D2T"
+uri = "file://artifacts/jeremi-website/public/images/project-3.png"
+type = "image"
+title = "Mixed use urban transformation"
+
+[[generated]]
+id = "bqdGL8rpTsAHIaqr2dkFG"
+uri = "file://artifacts/jeremi-website/public/images/insight-1.png"
+type = "image"
+title = "Sustainable construction insight"
+
+[[generated]]
+id = "DMkAZPuFJK1yWIYqi64au"
+uri = "file://artifacts/jeremi-website/public/images/insight-2.png"
+type = "image"
+title = "Future African cities insight"
+
+[[generated]]
+id = "E4fRLQWyAB0NE4wkaLZth"
+uri = "file://artifacts/jeremi-website/public/images/insight-3.png"
+type = "image"
+title = "Energy resilience insight"

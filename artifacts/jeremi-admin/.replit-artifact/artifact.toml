@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/admin/"
+title = "Jeremi Admin"
+version = "1.0.0"
+id = "artifacts/jeremi-admin"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/admin/" ]
+localPort = 22503
+
+[services.development]
+run = "pnpm --filter @workspace/jeremi-admin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jeremi-admin", "run", "build" ]
+publicDir = "artifacts/jeremi-admin/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22503"
+BASE_PATH = "/admin/"

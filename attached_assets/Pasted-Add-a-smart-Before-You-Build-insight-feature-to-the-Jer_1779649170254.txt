@@ -1,0 +1,112 @@
+Add a smart “Before You Build” insight feature to the Jeremi DCL website header.
+
+Important:
+Do not repeat the existing “Find Your Path with Jeremi DCL” section. This feature should not ask “What brings you to Jeremi DCL?” and should not behave like a quiz. It should only give helpful real estate, construction, and development tips.
+
+Placement:
+Add a small premium insight pill or notification button in the header near the logo/navigation. The default label should be:
+
+“Before You Build”
+
+Add a small subtle glowing dot to make it feel active.
+
+Main behavior:
+1. In the default state, it should stay small and clean in the header.
+2. After a few seconds, or when the user starts scrolling, it should gently auto-expand downward from the header and show one short helpful tip preview.
+3. The preview should stay open for about 4–6 seconds, then collapse automatically.
+4. It should not expand too often. Make it feel like a smart helpful nudge, not an annoying popup.
+5. If the user clicks or taps the pill, it should open a full dropdown/panel with more tips and checklists.
+6. If the user clicks outside the panel, it should close.
+7. On mobile, it should open as a full-width dropdown below the header.
+
+Auto-preview tip examples:
+Use rotating tips like these:
+
+Tip 1:
+Title: “Before you build”
+- Land status checked ✅
+- Budget range estimated ✅
+- Development goal clear ✅
+Small ending text: “Then you’re ready to take the next step.”
+
+Tip 2:
+Title: “Development tip”
+- Feasibility reviewed ✅
+- Approval needs considered ✅
+- Project direction clear ✅
+Small ending text: “Strong projects begin before construction starts.”
+
+Tip 3:
+Title: “Investment note”
+- Location reviewed ✅
+- Access considered ✅
+- Long-term value assessed ✅
+Small ending text: “Real estate value starts with strategy.”
+
+Tip 4:
+Title: “Construction reminder”
+- Clear plan first ✅
+- Execution strategy next ✅
+- Quality expectations defined ✅
+Small ending text: “Build with structure, not guesswork.”
+
+Full dropdown/panel content:
+When the user clicks the insight pill, open a panel titled:
+
+“Jeremi Insights”
+
+Subtitle:
+“Helpful reminders before starting your real estate, construction, or development journey.”
+
+Inside the panel, show these checklist sections:
+
+Section 1: “Before You Build”
+- Land status checked ✅
+- Budget range estimated ✅
+- Intended use identified ✅
+- Design direction considered ✅
+- Approval requirements reviewed ✅
+
+Section 2: “Before You Invest”
+- Location potential reviewed ✅
+- Accessibility considered ✅
+- Development cost estimated ✅
+- Risk level understood ✅
+- Long-term value considered ✅
+
+Section 3: “Before Construction Begins”
+- Timeline mapped ✅
+- Project scope defined ✅
+- Materials and quality expectations clear ✅
+- Professional guidance arranged ✅
+- Execution plan prepared ✅
+
+At the bottom of the panel, add a CTA button:
+“Book a Consultation”
+
+The CTA should scroll to the contact section or link to the existing consultation/contact button if one already exists.
+
+Style:
+- Premium real estate/construction style
+- Clean, modern, and luxury
+- Smooth expand/collapse animation
+- Use subtle shadows, rounded corners, and soft borders
+- Use Jeremi DCL’s existing brand colors
+- If no brand color is clearly defined, use dark navy/charcoal with gold or warm accent
+- The feature should feel like a smart advisory notification system, not a popup ad
+
+Animation:
+- Default pill should have a subtle pulse/glowing dot
+- Auto-preview should slide down smoothly from the header
+- Panel should fade and slide in
+- Checklist items should appear smoothly
+- Keep all animations calm and professional
+
+Responsiveness:
+- Desktop: dropdown opens neatly under the header near the notification pill
+- Mobile: dropdown opens full-width below the header
+- Make sure it does not cover the logo/navigation badly
+- Make sure the header remains clean and usable
+
+Important UX rule:
+The feature should only auto-expand once after initial page load or once after the user starts scrolling. After that, it should not keep interrupting the user unless they click it manually.
